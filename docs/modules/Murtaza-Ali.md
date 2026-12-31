@@ -12,7 +12,6 @@ Review owner - Murtaza Ali
 - frontend/src/fields.ts
 - README.md
 - docs/CONTRIBUTIONS.md
-- docs/DEMO.md
 
 ## Manual checks
 

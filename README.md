@@ -51,4 +51,4 @@ Free port 5090 and run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 
 ## Project guide
 - [Specification, wireframes and ER diagram](docs/SPECIFICATION.md) · [Architecture picture](docs/architecture.svg)
 - [Requirements](docs/REQUIREMENTS.md) · [API](docs/API.md) · [Phone and privacy](docs/PRIVACY.md)
-- [Testing](docs/TESTING.md) · [Demo and viva](docs/DEMO.md) · [Team statement](docs/CONTRIBUTIONS.md) · [Progress](PROGRESS.md)
+- [Testing](docs/TESTING.md) · [Team statement](docs/CONTRIBUTIONS.md) · [Progress](PROGRESS.md)
