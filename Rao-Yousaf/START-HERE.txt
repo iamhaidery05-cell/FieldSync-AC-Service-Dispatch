@@ -1,0 +1,8 @@
+Rao-Yousaf - Reports and revisits
+1. Extract the ZIP. Install Git for Windows and use your own GitHub account with write access.
+2. Review Module and the checklist in Module/docs/modules. Only edit your assigned parts of shared files.
+3. Double-click PUSH.cmd. Check your Git identity and the displayed changes. Type YES to publish to team/Rao-Yousaf.
+4. Sign in if prompted. Share the branch link with Murtaza for review.
+No MySQL, Angular or .NET setup required for pushing. Run the app and tests on Murtaza's PC.
+The existing code is already on main. Only the checklist and changed files will appear in the diff.
+This is a one-time handoff. If the branch exists, contact Murtaza before continuing.
