@@ -1,0 +1,14 @@
+.local/
+.env*
+bin/
+obj/
+node_modules/
+dist/
+.angular/
+*.user
+*.log
+*.pfx
+*.key
+.vs/
+
+/docs/DEMO.md

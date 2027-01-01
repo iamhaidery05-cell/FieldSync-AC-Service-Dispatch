@@ -1,0 +1,425 @@
+@if(!user){
+<main class="login">
+  <section class="cover">
+    <div class="brand"><i>F</i>FieldSync</div>
+    <div>
+      <small>FIELD OPERATIONS &nbsp; / &nbsp; AIR CARE</small>
+      <h1>Every visit<br />in sight.</h1>
+      <p>From the first call to the final sign-off.</p>
+    </div>
+    <svg viewBox="0 0 520 180" aria-hidden="true">
+      <path
+        d="M-20 140H100Q130 140 130 110V80Q130 50 160 50H290Q320 50 320 80V115Q320 145 350 145H435Q460 145 460 120V35"
+        fill="none"
+        stroke="#48dcc9"
+        stroke-width="4"
+        stroke-dasharray="7 8"
+      />
+      <g stroke="#75efe1" fill="#102942" stroke-width="6">
+        <circle cx="62" cy="140" r="10" />
+        <circle cx="210" cy="50" r="10" />
+        <circle cx="396" cy="145" r="10" />
+        <circle cx="460" cy="35" r="17" />
+      </g>
+    </svg>
+  </section>
+  <form (ngSubmit)="signIn()" class="signin">
+    <small>FIELDSYNC &nbsp; / &nbsp; WORKSPACE</small>
+    <h2>Welcome back</h2>
+    <p>Sign in to manage your day.</p>
+    <label
+      >Login<input
+        name="login"
+        autocomplete="username"
+        required
+        [(ngModel)]="login"
+    /></label>
+    @if(bad==='login'){<strong role="alert">{{issue}}</strong>}
+    <label
+      >Password<input
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        required
+        [(ngModel)]="password"
+    /></label>
+    @if(bad!=='login'&&issue){<strong role="alert">{{issue}}</strong>}
+    <button class="primary" [disabled]="saving||!password||!login">
+      {{saving?'Signing in…':'Sign in →'}}
+    </button>
+  </form>
+</main>
+}@else{
+<div class="shell" [class.phone]="mobile">
+  <aside [class.expanded]="menu">
+    <div class="brand"><i>F</i>FieldSync</div>
+    <nav>
+      @for(item of nav;track item){
+      <button [class.selected]="page===item" (click)="go(item)">
+        <svg viewBox="0 0 24 24"><path [attr.d]="icons[item]" /></svg
+        >{{labels[item]}}
+      </button>
+      }
+    </nav>
+    <div class="profile">
+      <b>{{user.name}}</b><span>{{user.role}}</span
+      ><button (click)="logout()">Sign out</button>
+    </div>
+  </aside>
+  <main class="workspace">
+    <header>
+      <div>
+        <small>{{mobile?user.name:'AC SERVICE / OPERATIONS'}}</small>
+        <h1>{{labels[page]}}</h1>
+      </div>
+      <div class="actions">
+        @if(mobile){<button (click)="logout()">Sign out</button>} @else{<button
+          class="hamburger"
+          (click)="menu=!menu"
+        >
+          Menu</button
+        >} @if(directory||page==='jobs'){<button
+          class="primary"
+          (click)="open(page)"
+          [disabled]="busy||!!error"
+        >
+          + New {{singular[page]}}</button
+        >} @else{<button
+          (click)="load()"
+          [disabled]="busy"
+          aria-label="Refresh"
+        >
+          ↻</button
+        >}
+      </div>
+    </header>
+    @if(feedback){
+    <div class="toast" role="status">{{feedback}}</div>
+    } @if(!modal&&issue){<strong role="alert">{{issue}}</strong>}
+    @if(saving&&!modal){
+    <p role="status">Working…</p>
+    } @if(busy){
+    <div class="panel" role="status">Loading {{labels[page]}}…</div>
+    } @else if(error){
+    <div class="panel">
+      <strong role="alert">{{error}}</strong
+      ><button (click)="load()">Retry</button>
+    </div>
+    } @else{ @if(page==='dashboard'){
+    <div class="metrics">
+      @for(m of metrics;track m[0]){
+      @if(m[0]==='overdue'){<button class="panel" style="text-align:left" (click)="go('jobs','Overdue')"><span>Overdue ↗</span><b>{{stats.overdue}}</b></button>}
+      @else{<div class="panel"><span>{{m[1]}}</span><b>{{stats[m[0]]}}</b></div>}
+      }
+    </div>
+    <section class="panel chart">
+      <div>
+        <small>ALL VISITS</small>
+        <h2>Job status</h2>
+        <button class="danger" (click)="go('jobs','Failed')">Failed visits ({{stats.failed}})</button>
+        <button (click)="go('schedule')">View schedule →</button>
+      </div>
+      <div>
+        @for(b of bars;track b[0]){
+        <div class="bar">
+          <span>{{b[1]}}</span>
+          <div><div [style.width.%]="width(b[0])"></div></div>
+          <b>{{stats[b[0]]}}</b>
+        </div>
+        }
+      </div>
+    </section>
+    <h2>Today’s visits</h2>
+    } @if(mobile&&duty){
+    <section class="panel duty">
+      <div class="spread">
+        <b>{{duty.active?'On duty':'Off duty'}}</b>
+        <button
+          class="primary"
+          [disabled]="!duty.allowed||saving"
+          (click)="toggleDuty()"
+        >
+          {{duty.active?'End duty':'Start duty'}}
+        </button>
+      </div>
+      @if(!duty.allowed){
+      <p>Weekend · GPS sharing disabled</p>
+      } @else if(duty.active){
+      <p>{{gps.message}}</p>
+      @if(!gps.running){<button (click)="gps.start(duty.ends)">
+        Resume GPS</button
+      >}} @else{
+      <p>
+        Starting duty shares your GPS with the office until you end duty or
+        midnight PKT.
+      </p>
+      }
+    </section>
+    <div class="tools">
+      <button [class.primary]="!allVisits" (click)="allVisits=false;load()">
+        Today</button
+      ><button [class.primary]="allVisits" (click)="allVisits=true;load()">
+        All visits
+      </button>
+    </div>
+    @if(visitWarning){<strong role="alert">{{visitWarning}}</strong>}
+    @if(!allVisits&&upcoming.length){
+      <section class="upcoming">
+        <h3>Upcoming visits ({{upcoming.length}})</h3>
+        @for(v of upcoming;track v.id){
+          <button (click)="details(v)" [disabled]="saving">
+            <small>{{v.workDate|date:'EEE, d MMM'}} · {{v.startTime}} – {{v.endTime}}</small>
+            <b>{{v.title}} →</b>
+            <span>{{v.customer}} · {{v.originalId?'Revisit':'Assigned'}} #{{v.id}}</span>
+          </button>
+        }
+      </section>
+      <h3>Today’s visits</h3>
+    }
+    } @if(page==='schedule'||page==='jobs'||directory){
+    <section class="tools">
+      @if(page==='schedule'){
+      <input
+        type="date"
+        aria-label="Schedule begins"
+        [(ngModel)]="date"
+        (change)="load()"
+      />
+      <button [class.primary]="!week" (click)="week=false;load()">Day</button
+      ><button [class.primary]="week" (click)="week=true;load()">Week</button>
+      } @if(!directory){
+      <select aria-label="Status" [(ngModel)]="filter" (change)="load()">
+        <option value="">All statuses</option><option value="Overdue">Overdue</option>
+        @for(s of statuses;track s){
+        <option [value]="s">{{s==='Created'?'Unassigned':s}}</option>
+        }
+      </select>
+      <select
+        aria-label="Technician"
+        [disabled]="filter==='Created'"
+        [(ngModel)]="staff"
+        (change)="load()"
+      >
+        <option value="">All technicians</option>
+        @for(u of lists['users'];track u.id){
+        <option [value]="u.id">{{u.name}}</option>
+        }
+      </select>
+      }
+      <input
+        type="search"
+        aria-label="Search"
+        placeholder="Search records…"
+        [(ngModel)]="search"
+      />
+    </section>
+    } @if(page==='tracking'){
+    <section class="panel">
+      <h2>On duty</h2>
+      <p>Updated every 20 seconds · Positions from the last 5 minutes</p>
+      <div id="map"></div>
+      <p id="tiles" role="status"></p>
+      @for(row of rows;track row.id){
+      <p>
+        <b>{{row.name}}</b> · {{row.lat}}, {{row.lng}} · {{row.title||'Between
+        visits'}} · {{row.recordedAt|date:'shortTime':'+0500'}}
+      </p>
+      }
+    </section>
+    } @if(!shown.length){
+    <section class="panel empty">
+      {{page==='tracking'?'No recent on-duty positions.':mobile&&!allVisits?'No
+      visits scheduled today.':'No matching records.'}}
+    </section>
+    } @else if(page!=='tracking'){
+    <div class="records">
+      @for(r of shown;track r.id){ @if(directory){
+      <article class="row">
+        <div>
+          <b>{{r.name||r.address}}</b>
+          <p>{{r.contact||r.customer||r.login}}</p>
+        </div>
+        <span
+          >{{r.role?(r.role+(r.active?' · Active':' ·
+          Inactive')):r.address?r.lat+', '+r.lng:''}}</span
+        >
+        <div class="actions">
+          <button (click)="open(page,r)">Edit</button
+          ><button class="danger" (click)="archive(r)">Archive</button>
+        </div>
+      </article>
+      }@else{
+      <article class="row visit">
+        <div>
+          <small>{{r.workDate|date:'EEE, d MMM'}}</small
+          ><b>{{r.startTime}} – {{r.endTime}}</b>
+        </div>
+        <div>
+          <b>{{r.title}}</b>
+          <p>{{r.customer}} · {{r.priority}}</p>
+          @if(!mobile){<p>Created by {{r.createdBy || 'Unknown'}}</p>}
+          @if(r.originalId){<small>Revisit for #{{r.originalId}}</small>}
+          @if(r.reason){<p>Failed · {{r.reason}}</p>}
+          @if(r.revisitId&&!mobile){<button (click)="details({id:r.revisitId})">View revisit #{{r.revisitId}}</button>}
+        </div>
+        <div>
+          <span class="badge" [attr.data-state]="r.status"
+            >{{r.status==='Created'?'Unassigned':r.status}}</span
+          >
+          <p>{{mobile?r.address:r.staff}}</p>
+        </div>
+        <div class="actions">
+          @if(!mobile&&r.status==='Failed'&&!r.revisitId){<button class="primary" (click)="open('revisit',r)">Schedule revisit</button>}
+          @if(!mobile&&r.status==='Created'){<button
+            class="primary"
+            (click)="open('assign',r)"
+          >
+            Assign</button
+          >}
+          <button (click)="details(r)" [disabled]="saving">Details →</button>
+        </div>
+      </article>
+      }}
+    </div>
+    } }
+  </main>
+</div>
+@if(modal){
+<dialog (cancel)="$event.preventDefault();dismiss()">
+  <div class="spread">
+    <small>{{model.id?'VISIT / RECORD #'+model.id:'NEW RECORD'}}</small
+    ><button (click)="dismiss()" aria-label="Close">×</button>
+  </div>
+  @if(modal==='detail'){
+  <h2>{{model.title}}</h2>
+  <p>Created by <b>{{model.createdBy || 'Unknown'}}</b><br>
+    @if(model.assignedBy){Assigned by <b>{{model.assignedBy}}</b><br>}
+    Technician · <b>{{model.staff || 'Unassigned'}}</b></p>
+  <span class="badge" [attr.data-state]="model.status">{{model.status}}</span>
+  <p><b>{{model.workDate}} · {{model.startTime}} – {{model.endTime}}</b></p>
+  <p>
+    {{model.customer}} · <a [href]="'tel:'+model.contact">{{model.contact}}</a>
+  </p>
+  <a
+    [href]="'https://www.openstreetmap.org/?mlat='+model.lat+'&mlon='+model.lng"
+    target="_blank"
+    rel="noopener"
+    >{{model.address}} ↗</a
+  >
+  <p>{{model.description}}</p>
+  @if(model.reason){<strong>Failure reason · {{model.reason}}</strong>}
+  @if(model.originalId){<p>Revisit for #{{model.originalId}}</p>}
+  @if(model.status==='Failed'&&!mobile){
+    @if(model.revisitId){<button (click)="details({id:model.revisitId})">View revisit #{{model.revisitId}}</button>}
+    @else{<button class="primary" (click)="open('revisit',model)">Schedule revisit</button>}
+  }
+  <div class="actions">
+    @if(mobile&&model.status==='Assigned'){<button
+      class="primary"
+      [disabled]="saving"
+      (click)="start()"
+    >
+      Start job</button
+    >} @if(mobile&&model.status==='Started'){<button
+      class="primary"
+      (click)="open('report',model)"
+    >
+      Complete &amp; report</button
+    ><button class="danger" (click)="open('fail',model)">Fail job</button>}
+    @if(!mobile&&model.status==='Created'){
+    <button class="primary" (click)="open('assign',model)">Assign</button>
+    @if(page==='jobs'){<button (click)="open('jobs',model)">Edit</button
+    ><button class="danger" (click)="archive(model)">Archive</button>} }
+  </div>
+  @if(report){
+  <h3>Service report</h3>
+  <p>{{report.notes}}</p>
+  @for(photo of report.photos;track $index){<img
+    [src]="'data:image/jpeg;base64,'+photo"
+    alt="Service evidence"
+  />}
+  <p>Customer signature</p>
+  <img
+    [src]="'data:image/png;base64,'+report.signature"
+    alt="Customer signature"
+  />}
+  <h3>Activity</h3>
+  @for(h of history;track $index){
+  <p>
+    {{h.newStatus}} · {{h.actor}}<br />{{h.changedAt|date:'medium':'+0500'}}
+  </p>
+  } }@else if(modal==='report'){
+  <fs-report
+    [api]="this"
+    [job]="model.id"
+    [owner]="user.id"
+    (done)="success('Report submitted and visit completed')"
+  />
+  }@else{
+  <h2>
+    {{modal==='revisit'?'Schedule revisit':modal==='assign'?'Assign technician':modal==='fail'?'Fail
+    visit':(model.id?'Edit ':'New ')+singular[modal]}}
+  </h2>
+  @if(modal==='revisit'){<p>{{model.title}} · {{model.customer}}</p><p>Previous failure · {{model.reason}}</p><p>The failed visit stays in history. Choose a new time and technician.</p>}
+  @if(modal==='jobs'){
+    <p>Created by <b>{{model.id ? model.createdBy : user.name}}</b></p>
+    @if(!model.id){<p>Technician · Unassigned until you choose one after saving.</p>}
+  }
+  @if(modal==='assign'){
+    <p>Created by <b>{{model.createdBy}}</b><br>Assigned by <b>{{user.name}}</b></p>
+  }
+  @if(modal==='revisit'){<p>New visit created and assigned by <b>{{user.name}}</b></p>}
+  <form #form="ngForm" (ngSubmit)="form.valid&&save()">
+    @for(f of fields[modal];track f.key){
+    <label
+      >{{f.label}} {{f.key==='password'&&model.id?'(leave blank to keep)':''}}
+      @if(f.options||lists[f.type||'']){
+      <select required [name]="f.key" [(ngModel)]="model[f.key]">
+        <option [ngValue]="undefined">Choose…</option>
+        @if(f.options){@for(o of f.options;track o){
+        <option>{{o}}</option>
+        }} @else{@for(o of lists[f.type!];track o.id){
+        <option [ngValue]="o.id">{{o.name||o.address}}</option>
+        }}
+      </select>
+      }@else if(f.type==='area'){
+      <textarea
+        required
+        [maxlength]="f.max!"
+        [name]="f.key"
+        [(ngModel)]="model[f.key]"
+      ></textarea>
+      }@else if(f.type==='checkbox'){<input
+        type="checkbox"
+        [name]="f.key"
+        [(ngModel)]="model[f.key]"
+      />} @else if(f.type==='number'){<input
+        type="number"
+        step="any"
+        required
+        [min]="f.key==='lat'?-90:-180"
+        [max]="f.key==='lat'?90:180"
+        [name]="f.key"
+        [(ngModel)]="model[f.key]"
+      />} @else{<input
+        [type]="f.type||'text'"
+        [name]="f.key"
+        [required]="!(f.type==='password'&&model.id)"
+        [minlength]="f.type==='password'?12:1"
+        [maxlength]="f.max||90"
+        [(ngModel)]="model[f.key]"
+      />} @if(bad.toLowerCase()===f.key.toLowerCase()){<strong role="alert"
+        >{{issue}}</strong
+      >}
+      @if(form.controls[f.key]?.invalid&&form.controls[f.key]?.touched){<strong
+        >{{f.type==='password'?'Use at least 12 characters.':'Enter a valid
+        value.'}}</strong
+      >} </label
+    >}
+    <button class="primary" [disabled]="form.invalid||saving">
+      {{saving?'Saving…':'Save'}}
+    </button>
+  </form>
+  } @if(issue&&!hasField()){<strong role="alert">{{issue}}</strong>}
+</dialog>
+} }
