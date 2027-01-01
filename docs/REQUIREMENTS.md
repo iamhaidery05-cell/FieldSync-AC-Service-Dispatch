@@ -27,7 +27,7 @@ The DI-322 handout sets the deadline at 11:59 pm on Tuesday 22 December 2026. Th
 
 - [ ] Test the camera, signature, offline retry and live GPS on a physical phone over trusted HTTPS. Record the device, browser, date and observations in [Testing](TESTING.md).
 - [ ] Review the one-page [team statement](CONTRIBUTIONS.md) with the parts each member actually built. Check the rendered page length.
-- [ ] Keep individual commit history intact, check for credentials, agree on an open-source licence and publish the source to the [team repository](https://github.com/iamhaidery05-cell/FieldSync-Team4) and verify a fresh checkout.
+- [ ] Keep individual commit history intact, check for credentials, agree on an open-source licence and publish the source to the [team repository](https://github.com/iamhaidery05-cell/FieldSync-AC-Service-Dispatch) and verify a fresh checkout.
 - [ ] Each member demonstrates a workflow and explains the corresponding code and test.
 
 ## Interface checks before the demo

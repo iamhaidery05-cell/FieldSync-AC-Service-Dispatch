@@ -32,3 +32,29 @@ To repeat the suite, follow [the test instructions](../README.md#tests). The [br
 - Loading, empty and error handling are implemented. Every failure, keyboard path and assistive technology combination has not been tested. Test manual recovery on slow connections.
 - Test schemas persist locally. No production deployment, backup recovery or clean second-machine install was performed. Verify the README on the submission machine.
 - Leaflet and OpenStreetMap require internet for tiles. Signature and photo records remain in the database. Review privacy and retention before use with real people.
+
+## Manual checks by workflow
+
+### Login and directory
+
+- [ ] Reject an incorrect password.
+- [ ] As administrator inspect staff and a customer site.
+- [ ] Verify the planner cannot change staff accounts even through the API.
+
+### Field visits and GPS
+
+- [ ] Start an assigned visit as the technician.
+- [ ] On a weekday start duty on HTTPS, allow location and check the office map.
+- [ ] End duty and verify a new ping is rejected. Check weekend restrictions separately.
+
+### Scheduling and assignment
+
+- [ ] Reject a reversed time window, then save a valid visit.
+- [ ] Find the visit in Day and Week.
+- [ ] Open Assign twice before saving. The stale save returns 409 and preserves the first technician.
+
+### Reports and revisits
+
+- [ ] Enter notes, a JPEG and signature. Submit offline and reopen after reconnecting.
+- [ ] Verify the draft restores, then submit and inspect evidence and history.
+- [ ] Fail another visit with a reason and schedule a revisit. Check that the original reason remains.

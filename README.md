@@ -11,7 +11,7 @@ The Angular 22 client calls an ASP.NET Core 10 API. Dapper and MySqlConnector co
 
 ## Clean Windows setup
 1. Install Git, Node.js 24 with npm, .NET 10 SDK and MySQL Server 8.4. Add the MySQL bin directory containing mysql, mysqladmin and mysqld to PATH. Browser tests and optional preview use Microsoft Edge. No global Angular install is needed.
-2. Use the local project folder. Once the source is published, a fresh copy can be obtained with `git clone https://github.com/iamhaidery05-cell/FieldSync-Team4.git`. Open Windows PowerShell in the FieldSync-Team4 directory containing start.ps1.
+2. Use the local project folder. A fresh copy can be obtained with `git clone https://github.com/iamhaidery05-cell/FieldSync-AC-Service-Dispatch.git`. Open Windows PowerShell in the FieldSync-AC-Service-Dispatch directory containing start.ps1.
 3. Review the scripts and run this command. The policy switch applies only to this process.
 
 ```powershell
@@ -51,4 +51,4 @@ Free port 5090 and run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File 
 ## Project guide
 - [Specification, wireframes and ER diagram](docs/SPECIFICATION.md) · [Architecture picture](docs/architecture.svg)
 - [Requirements](docs/REQUIREMENTS.md) · [API](docs/API.md) · [Phone and privacy](docs/PRIVACY.md)
-- [Testing](docs/TESTING.md) · [Team statement](docs/CONTRIBUTIONS.md) · [Progress](PROGRESS.md)
+- [Testing](docs/TESTING.md) · [Team statement](docs/CONTRIBUTIONS.md)
